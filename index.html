@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจองห้องพัก</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light p-4">
+
+<div class="container">
+
+  <!-- ปุ่มสมัครสมาชิก / เข้าสู่ระบบ -->
+  <div class="d-flex justify-content-end mb-3 gap-2" id="authButtons">
+    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#registerModal">สมัครสมาชิก</button>
+    <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#loginModal">เข้าสู่ระบบ</button>
+  </div>
+  <div id="welcomeMsg" class="mb-3 text-end fw-bold d-none"></div>
+
+  <h1 class="mb-4 text-center">ระบบจองห้องพัก</h1>
+  <div id="rooms" class="row g-3"></div>
+
+  <!-- Modal แสดงรายละเอียดห้อง -->
+  <div class="modal fade" id="roomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalName"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="modalImage" class="img-fluid rounded mb-3"/>
+          <div class="d-flex justify-content-between mb-3">
+            <button id="prevImage" class="btn btn-secondary">◀</button>
+            <button id="nextImage" class="btn btn-secondary">▶</button>
+          </div>
+          <p id="modalDesc"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สมัครสมาชิก -->
+  <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">สมัครสมาชิก</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="registerForm">
+            <div class="mb-3">
+              <label class="form-label">ชื่อ</label>
+              <input type="text" class="form-control" id="regName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">อีเมล</label>
+              <input type="email" class="form-control" id="regEmail" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">เบอร์โทร</label>
+              <input type="tel" class="form-control" id="regPhone" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">รหัสผ่าน</label>
+              <input type="password" class="form-control" id="regPassword" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">ยืนยันรหัสผ่าน</label>
+              <input type="password" class="form-control" id="regConfirmPassword" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">สมัครสมาชิก</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal เข้าสู่ระบบ -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">เข้าสู่ระบบ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="loginForm">
+            <div class="mb-3">
+              <label class="form-label">อีเมล</label>
+              <input type="email" class="form-control" id="loginEmail" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">รหัสผ่าน</label>
+              <input type="password" class="form-control" id="loginPassword" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100">เข้าสู่ระบบ</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal จองห้อง -->
+  <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">จองห้อง: <span id="bookingRoomName"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="bookingForm">
+            <div class="mb-3">
+              <label class="form-label">ชื่อ-นามสกุล</label>
+              <input type="text" class="form-control" id="customerName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">เบอร์โทร</label>
+              <input type="tel" class="form-control" id="customerPhone" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">วันที่เช็คอิน</label>
+              <input type="date" class="form-control" id="checkInDate" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">วันที่เช็คเอาท์</label>
+              <input type="date" class="form-control" id="checkOutDate" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100">ยืนยันการจอง</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- การจองล่าสุด -->
+  <div id="latestBooking" class="mt-4 card d-none">
+    <div class="card-body">
+      <h5 class="card-title">การจองล่าสุด</h5>
+      <p id="bookingRoom"></p>
+      <p id="bookingCustomer"></p>
+      <p id="bookingPhone"></p>
+      <p id="bookingCheckIn"></p>
+      <p id="bookingCheckOut"></p>
+      <p id="bookingPrice"></p>
+      <p id="bookingDate"></p>
+      <button id="printReceipt" class="btn btn-primary">พิมพ์ใบเสร็จ</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Elements
+const roomsContainer = document.getElementById("rooms");
+const roomModal = new bootstrap.Modal(document.getElementById("roomModal"));
+const modalName = document.getElementById("modalName");
+const modalImage = document.getElementById("modalImage");
+const modalDesc = document.getElementById("modalDesc");
+const prevImage = document.getElementById("prevImage");
+const nextImage = document.getElementById("nextImage");
+
+const bookingModal = new bootstrap.Modal(document.getElementById("bookingModal"));
+const bookingRoomName = document.getElementById("bookingRoomName");
+const bookingForm = document.getElementById("bookingForm");
+
+const latestBooking = document.getElementById("latestBooking");
+const bookingRoom = document.getElementById("bookingRoom");
+const bookingCustomer = document.getElementById("bookingCustomer");
+const bookingPhone = document.getElementById("bookingPhone");
+const bookingCheckIn = document.getElementById("bookingCheckIn");
+const bookingCheckOut = document.getElementById("bookingCheckOut");
+const bookingPrice = document.getElementById("bookingPrice");
+const bookingDate = document.getElementById("bookingDate");
+const printReceipt = document.getElementById("printReceipt");
+
+const registerForm = document.getElementById("registerForm");
+const loginForm = document.getElementById("loginForm");
+
+const authButtons = document.getElementById("authButtons");
+const welcomeMsg = document.getElementById("welcomeMsg");
+
+// Data
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let rooms = JSON.parse(localStorage.getItem("rooms")) || Array.from({length:15},(_,i)=>({
+  id: i+1,
+  name: `ห้องพักหมายเลข ${i+1}`,
+  price: 1000 + i*200,
+  capacity: 2 + (i%3),
+  status: "ว่าง",
+  images: [
+    `https://picsum.photos/seed/${i+1}a/400/250`,
+    `https://picsum.photos/seed/${i+1}b/400/250`,
+    `https://picsum.photos/seed/${i+1}c/400/250`,
+  ],
+  description: "ห้องพักสะอาด พร้อมสิ่งอำนวยความสะดวกครบครัน"
+}));
+localStorage.setItem("rooms", JSON.stringify(rooms));
+
+let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
+let currentModalRoom = null;
+let roomToBook = null;
+let currentImageIndex = 0;
+let currentBooking = JSON.parse(localStorage.getItem("booking"));
+
+// Functions
+function renderAuth(){
+  if(currentUser){
+    authButtons.classList.add("d-none");
+    welcomeMsg.classList.remove("d-none");
+    welcomeMsg.textContent = `ยินดีต้อนรับ ${currentUser.name}`;
+  }else{
+    authButtons.classList.remove("d-none");
+    welcomeMsg.classList.add("d-none");
+  }
+}
+
+function renderRooms(){
+  roomsContainer.innerHTML = "";
+  rooms.forEach(room=>{
+    const col = document.createElement("div");
+    col.className = "col-md-4";
+    col.innerHTML = `
+      <div class="card">
+        <img src="${room.images[0]}" class="card-img-top"/>
+        <div class="card-body">
+          <span class="badge ${room.status==='ว่าง'?'bg-success':'bg-danger'} mb-2">${room.status}</span>
+          <h5 class="card-title">${room.name}</h5>
+          <p class="card-text">ราคา: ${room.price} บาท</p>
+          <p class="card-text">ความจุ: ${room.capacity} คน</p>
+          <button class="btn btn-primary mb-1 showDetails">ดูรายละเอียด</button>
+          <button class="btn btn-success bookRoom" ${room.status==='ไม่ว่าง'||!currentUser?'disabled':''}>จองห้องนี้</button>
+        </div>
+      </div>
+    `;
+    roomsContainer.appendChild(col);
+
+    col.querySelector(".showDetails").onclick = ()=>{
+      currentModalRoom = room;
+      currentImageIndex=0;
+      modalName.textContent = room.name;
+      modalDesc.textContent = room.description;
+      modalImage.src = room.images[currentImageIndex];
+      roomModal.show();
+    };
+
+    col.querySelector(".bookRoom").onclick = ()=>{
+      if(!currentUser){ alert("กรุณาเข้าสู่ระบบก่อนจองห้อง"); return;}
+      if(room.status==="ไม่ว่าง"){ alert("ห้องนี้ถูกจองแล้ว"); return;}
+      roomToBook = room;
+      bookingRoomName.textContent = room.name;
+      bookingForm.reset();
+      bookingModal.show();
+    };
+  });
+}
+
+// Modal images
+prevImage.onclick = ()=>{
+  currentImageIndex=(currentImageIndex-1+3)%3;
+  modalImage.src = currentModalRoom.images[currentImageIndex];
+};
+nextImage.onclick = ()=>{
+  currentImageIndex=(currentImageIndex+1)%3;
+  modalImage.src = currentModalRoom.images[currentImageIndex];
+};
+
+// Booking form
+bookingForm.onsubmit = e=>{
+  e.preventDefault();
+  const customerName = document.getElementById("customerName").value;
+  const customerPhone = document.getElementById("customerPhone").value;
+  const checkInDate = document.getElementById("checkInDate").value;
+  const checkOutDate = document.getElementById("checkOutDate").value;
+
+  roomToBook.status="ไม่ว่าง";
+  currentBooking={
+    roomName: roomToBook.name,
+    price: roomToBook.price,
+    customerName,
+    customerPhone,
+    checkInDate,
+    checkOutDate,
+    date: new Date().toLocaleString()
+  };
+  localStorage.setItem("rooms", JSON.stringify(rooms));
+  localStorage.setItem("booking", JSON.stringify(currentBooking));
+  bookingModal.hide();
+  renderRooms();
+  renderBooking();
+};
+
+// Render booking
+function renderBooking(){
+  if(!currentBooking){ latestBooking.classList.add("d-none"); return;}
+  latestBooking.classList.remove("d-none");
+  bookingRoom.textContent="ห้อง: "+currentBooking.roomName;
+  bookingCustomer.textContent="ลูกค้า: "+currentBooking.customerName;
+  bookingPhone.textContent="เบอร์โทร: "+currentBooking.customerPhone;
+  bookingCheckIn.textContent="เช็คอิน: "+currentBooking.checkInDate;
+  bookingCheckOut.textContent="เช็คเอาท์: "+currentBooking.checkOutDate;
+  bookingPrice.textContent="ราคา: "+currentBooking.price+" บาท";
+  bookingDate.textContent="วันเวลา: "+currentBooking.date;
+}
+
+// Print receipt
+printReceipt.onclick = ()=>{
+  const printWindow = window.open("", "_blank");
+  printWindow.document.write(`
+    <html><head><title>ใบเสร็จการจอง</title>
+    <style>body{font-family:sans-serif;padding:20px;} h2{color:#0d6efd;} .info{margin:10px 0;}</style>
+    </head>
+    <body>
+      <h2>ใบเสร็จการจองห้องพัก</h2>
+      <div class="info"><b>ห้อง:</b> ${currentBooking.roomName}</div>
+      <div class="info"><b>ลูกค้า:</b> ${currentBooking.customerName}</div>
+      <div class="info"><b>เบอร์โทร:</b> ${currentBooking.customerPhone}</div>
+      <div class="info"><b>เช็คอิน:</b> ${currentBooking.checkInDate}</div>
+      <div class="info"><b>เช็คเอาท์:</b> ${currentBooking.checkOutDate}</div>
+      <div class="info"><b>ราคา:</b> ${currentBooking.price} บาท</div>
+      <div class="info"><b>วันเวลา:</b> ${currentBooking.date}</div>
+      <hr/>
+      <p>ขอบคุณที่ใช้บริการห้องพักของเรา<p>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+  printWindow.print();
+};
+
+// Register
+registerForm.onsubmit = e=>{
+  e.preventDefault();
+  const name = document.getElementById("regName").value;
+  const email = document.getElementById("regEmail").value;
+  const phone = document.getElementById("regPhone").value;
+  const password = document.getElementById("regPassword").value;
+  const confirmPassword = document.getElementById("regConfirmPassword").value;
+
+  if(password!==confirmPassword){ alert("รหัสผ่านไม่ตรงกัน!"); return;}
+  if(users.find(u=>u.email===email)){ alert("มีอีเมลนี้อยู่แล้ว!"); return;}
+
+  users.push({name,email,phone,password});
+  localStorage.setItem("users", JSON.stringify(users));
+  alert("สมัครสมาชิกเรียบร้อย!");
+  bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+  registerForm.reset();
+};
+
+// Login
+loginForm.onsubmit = e=>{
+  e.preventDefault();
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+  const user = users.find(u=>u.email===email && u.password===password);
+  if(user){
+    alert(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ ${user.name}`);
+    currentUser=user;
+    localStorage.setItem("currentUser", JSON.stringify(currentUser));
+    bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+    loginForm.reset();
+    renderAuth();
+    renderRooms();
+  } else {
+    alert("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+  }
+};
+
+// Initial render
+renderAuth();
+renderRooms();
+renderBooking();
+</script>
+
+</body>
+</html>
